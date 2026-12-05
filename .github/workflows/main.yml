@@ -141,7 +141,7 @@ jobs:
           tag: ${{ steps.sha.outputs.tag }}
 
       - name: Scan Image
-        uses: docker://public-registry.wiz.io/wiz-app/wizcli:1.83.0@sha256:d04eacc73723c9f2ac462141db7214deaac04ac6c4e46931cb94baba5cf9e9f3
+        uses: docker://public-registry.wiz.io/wiz-app/wizcli:1.87.0@sha256:9af548094ce9a61ec2a7bfee745fc9dbe267ffdd6ad83d56352f876c879ccf8c
         with:
           args: >-
             scan container-image ${{ steps.pull.outputs.image_reference }}
