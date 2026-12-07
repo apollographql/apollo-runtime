@@ -18,6 +18,12 @@ ARG TARGETARCH
 USER root
 WORKDIR /opt
 
+# Create runtime user
+RUN microdnf install -y shadow-utils \
+ && useradd --system --uid 1001 --user-group --no-create-home \
+            --home-dir /opt/router --shell /usr/sbin/nologin runtime \
+ && microdnf remove -y shadow-utils && microdnf clean all
+
 # Install dependencies to aid build
 RUN microdnf install -y tar xz wget which gzip bsdtar && ln -sf /usr/bin/bsdtar /usr/bin/tar
 
