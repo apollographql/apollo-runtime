@@ -8,7 +8,7 @@ ARGS=(--config /config/router_config.yaml)
 if [[ -z "$APOLLO_GRAPH_REF" || -z "$APOLLO_KEY" ]]; then
   ARGS+=(--supergraph /config/schema.graphql)
 fi
-if [[ -n "$DEV_MODE" ]]; then
+if [[ "${DEV_MODE:-}" == "1" ]]; then
   ARGS+=(--dev)
 fi
 

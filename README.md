@@ -43,7 +43,7 @@ We open two ports in the above command:
 
 ### Running the MCP Server
 
-Set the environment variable `MCP_ENABLE` when running the container.
+Set the environment variable `MCP_ENABLE` to the value 1 when running the container.
 
 ```shell
 ...
