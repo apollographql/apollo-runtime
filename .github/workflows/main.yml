@@ -37,7 +37,9 @@ jobs:
           fetch-depth: 0
 
       - name: Add tool to parse Dockerfile
-        uses: taiki-e/install-action@parse-dockerfile
+        uses: taiki-e/install-action@ba5e746c23a7afe3397118297613968c6e2d46e6 # v2.90.16
+        with:
+          tool: parse-dockerfile@0.1.9
 
       - name: Extract dependency versions from Dockerfile
         id: dockerfile_versions
