@@ -6,7 +6,7 @@ cd /opt || exit
 # See documentation for available options
 # https://www.apollographql.com/docs/apollo-mcp-server/command-reference
 
-if [ -v MCP_ENABLE ]; then
+if [[ "${MCP_ENABLE:-}" == "1" ]]; then
 	exec /opt/apollo-mcp-server "/config/mcp_config.yaml"
 else
 	while true; do sleep 10000; done
