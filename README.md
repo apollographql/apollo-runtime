@@ -33,13 +33,16 @@ docker run \
 --env APOLLO_KEY="your key here" \
 --env MCP_ENABLE=1 \
 --rm \
--p 4000:4000 \
--p 8000:8000 \
+-p 127.0.0.1:4000:4000 \
+-p 127.0.0.1:8000:8000 \
 ghcr.io/apollographql/apollo-runtime:latest
 ```
 We open two ports in the above command:
 - 4000 is where the router is listening. Make your GraphQL queries here.
 - 8000 is where the MCP server is mounted, specifically at the `/mcp` path. Connect your assistants to this port.
+
+Remove the `127.0.0.1:` prefix only if other machines need to reach these ports and only once access is restricted, for 
+example via authentication, a firewall or a private network.
 
 ### Running the MCP Server
 
