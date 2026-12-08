@@ -4,7 +4,8 @@
 cd /opt || exit
 
 if [ -f /config/otel-config.yaml ]; then
-  exec ./otelcol-contrib --config /config/otel-config.yaml
+  # Run the OTEL collector (as the "runtime" user)
+  exec s6-setuidgid runtime ./otelcol-contrib --config /config/otel-config.yaml
 else
   echo "No OTEL config provided at /config/otel-config.yaml, otelcol has not started"
   while true; do sleep 10000; done

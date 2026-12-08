@@ -7,7 +7,8 @@ cd /opt || exit
 # https://www.apollographql.com/docs/apollo-mcp-server/command-reference
 
 if [[ "${MCP_ENABLE:-}" == "1" ]]; then
-	exec /opt/apollo-mcp-server "/config/mcp_config.yaml"
+	# Run the MCP server (as the "runtime" user)
+	exec s6-setuidgid runtime /opt/apollo-mcp-server "/config/mcp_config.yaml"
 else
 	while true; do sleep 10000; done
 fi

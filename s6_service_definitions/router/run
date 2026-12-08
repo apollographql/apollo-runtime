@@ -12,4 +12,5 @@ if [[ "${DEV_MODE:-}" == "1" ]]; then
   ARGS+=(--dev)
 fi
 
-exec /opt/router "${ARGS[@]}"
+# Run the router (as the "runtime" user)
+exec s6-setuidgid runtime /opt/router "${ARGS[@]}"
