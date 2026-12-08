@@ -13,6 +13,7 @@
       ],
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-]+?)(?: depName=(?<depName>.+?))?(?: extractVersion=(?<extractVersion>.*))?(?:^|\\r\\n|\\r|\\n|$)(?:ENV|ARG) .+?_VERSION=(?<currentValue>.+?)(?:^|\\r\\n|\\r|\\n|$)',
+        '# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>\\S+?) digestVersion=(?<currentValue>\\S+)\\s+(?:ENV|ARG) \\S+?_SHA256=(?<currentDigest>[a-f0-9]{64})',
       ],
     },
     {
@@ -52,5 +53,13 @@
       groupName: 'ghafmt',
       groupSlug: 'ghafmt',
     },
+    {
+      matchPackageNames: [
+        'just-containers/s6-overlay'
+      ],
+      groupName: 's6-overlay',
+      groupSlug: 's6-overlay',
+      versioning: 'loose',  // makes s6-overlay's 4-part version numbers (e.g., 3.2.1.0) compatible with Renovate
+    }
   ],
 }
