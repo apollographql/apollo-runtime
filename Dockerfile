@@ -8,24 +8,40 @@ ARG S6_OVERLAY_X86_64_SHA256=8bcbc2cada58426f976b159dcc4e06cbb1454d5f39252b3bb0c
 ARG S6_OVERLAY_AARCH64_SHA256=c8fd6b1f0380d399422fc986a1e6799f6a287e2cfa24813ad0b6a4fb4fa755cc
 # renovate: datasource=github-releases depName=apollographql/router
 ARG APOLLO_ROUTER_VERSION=2.19.2
+# renovate: datasource=github-release-attachments depName=apollographql/router digestVersion=v2.19.2
+ARG APOLLO_ROUTER_X86_64_SHA256=87fb9601592093338bba07f54e7cd52059607702a50e1b68de2f9df05c704ca0
+# renovate: datasource=github-release-attachments depName=apollographql/router digestVersion=v2.19.2
+ARG APOLLO_ROUTER_AARCH64_SHA256=ae1352f458d86426b03dc1ac5dfd96665ea23c4d19d522f4cfae64d4bad0ec1e
 # renovate: datasource=github-releases depName=apollographql/apollo-mcp-server
 ARG APOLLO_MCP_SERVER_VERSION=2.3.1
 
 # OTEL builder image
 FROM otel/opentelemetry-collector-contrib@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f AS otel
 
-# S6 architecture-specific builder images
-FROM scratch AS s6-amd64
+# Architecture-specific downloads for x86
+FROM scratch AS downloads-amd64
 ARG S6_OVERLAY_VERSION
 ARG S6_OVERLAY_X86_64_SHA256
+ARG APOLLO_ROUTER_VERSION
+ARG APOLLO_ROUTER_X86_64_SHA256
 ADD --checksum=sha256:${S6_OVERLAY_X86_64_SHA256} \
     https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-x86_64.tar.xz /s6-arch.tar.xz
-FROM scratch AS s6-arm64
+ADD --checksum=sha256:${APOLLO_ROUTER_X86_64_SHA256} \
+    https://github.com/apollographql/router/releases/download/v${APOLLO_ROUTER_VERSION}/router-v${APOLLO_ROUTER_VERSION}-x86_64-unknown-linux-gnu.tar.gz /router.tar.gz
+
+# Architecture-specific downloads for ARM
+FROM scratch AS downloads-arm64
 ARG S6_OVERLAY_VERSION
 ARG S6_OVERLAY_AARCH64_SHA256
+ARG APOLLO_ROUTER_VERSION
+ARG APOLLO_ROUTER_AARCH64_SHA256
 ADD --checksum=sha256:${S6_OVERLAY_AARCH64_SHA256} \
     https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-aarch64.tar.xz /s6-arch.tar.xz
-FROM s6-${TARGETARCH} AS s6-arch
+ADD --checksum=sha256:${APOLLO_ROUTER_AARCH64_SHA256} \
+    https://github.com/apollographql/router/releases/download/v${APOLLO_ROUTER_VERSION}/router-v${APOLLO_ROUTER_VERSION}-aarch64-unknown-linux-gnu.tar.gz /router.tar.gz
+
+# Alias the architecture-specific download stage for the target architecture to "downloads"
+FROM downloads-${TARGETARCH} AS downloads
 
 # Final image
 FROM almalinux:10-minimal@sha256:61a5d87b6ef31f1db8ac1a6f24fe99bc90e93ecc1234c56a61fc5caf980d8a3b AS final
@@ -61,7 +77,7 @@ ADD --checksum=sha256:${S6_OVERLAY_NOARCH_SHA256} https://github.com/just-contai
 RUN tar -C / -Jxpf /tmp/s6-overlay-noarch.tar.xz
 
 # Extract the architecture dependent parts
-COPY --from=s6-arch /s6-arch.tar.xz /tmp/
+COPY --from=downloads /s6-arch.tar.xz /tmp/
 RUN tar -C / -Jxpf /tmp/s6-arch.tar.xz && rm -r /tmp/s6-arch.tar.xz
 
 # Copy our otel collector into our final image
@@ -74,8 +90,12 @@ ADD s6_service_definitions/otelcol /etc/s6-overlay/s6-rc.d/otelcol
 # Let s6 know about our otelcol service
 RUN mkdir -p /etc/s6-overlay/s6-rc.d/user/contents.d/otelcol
 
-# Download the router binary
-RUN curl -sSL "https://router.apollo.dev/download/nix/v${APOLLO_ROUTER_VERSION}" | sh
+# Install the router binary
+COPY --from=downloads /router.tar.gz /tmp/
+RUN tar -xzf /tmp/router.tar.gz -C /tmp \
+ && mv /tmp/dist/router /opt/router \
+ && rm -rf /tmp/router.tar.gz /tmp/dist \
+ && /opt/router --version
 
 # Add a default copy of the router config file
 RUN mkdir -p /config

@@ -60,6 +60,11 @@
       groupName: 's6-overlay',
       groupSlug: 's6-overlay',
       versioning: 'loose',  // makes s6-overlay's 4-part version numbers (e.g., 3.2.1.0) compatible with Renovate
+    },
+    {
+      matchPackageNames: ['apollographql/router'],
+      groupName: 'Apollo Router',
+      groupSlug: 'apollo-router',
     }
   ],
 }
