@@ -6,10 +6,14 @@ ARG S6_OVERLAY_NOARCH_SHA256=42e038a9a00fc0fef70bf0bc42f625a9c14f8ecdfe77d4ad932
 ARG S6_OVERLAY_X86_64_SHA256=8bcbc2cada58426f976b159dcc4e06cbb1454d5f39252b3bb0c778ccf71c9435
 # renovate: datasource=github-release-attachments depName=just-containers/s6-overlay digestVersion=v3.2.1.0
 ARG S6_OVERLAY_AARCH64_SHA256=c8fd6b1f0380d399422fc986a1e6799f6a287e2cfa24813ad0b6a4fb4fa755cc
-# renovate: datasource=github-releases depName=apollographql/router
-ARG APOLLO_ROUTER_VERSION=2.19.2
-# renovate: datasource=github-releases depName=apollographql/apollo-mcp-server
-ARG APOLLO_MCP_SERVER_VERSION=2.4.0
+# renovate: datasource=docker depName=ghcr.io/apollographql/router
+ARG APOLLO_ROUTER_VERSION=v2.19.2
+# renovate: datasource=docker depName=ghcr.io/apollographql/router digestVersion=v2.19.2
+ARG APOLLO_ROUTER_IMAGE_DIGEST=sha256:b5462bcc7984f29c9a9892cbba8ce066319562c53bdfb538e08eea8ea21521b5
+# renovate: datasource=docker depName=apollographql/apollo-mcp-server
+ARG APOLLO_MCP_SERVER_VERSION=v2.4.0
+# renovate: datasource=docker depName=ghcr.io/apollographql/apollo-mcp-server digestVersion=v2.4.0
+ARG APOLLO_MCP_SERVER_IMAGE_DIGEST=sha256:2c8efc52c48a2f0b29cf35788e7f88fe07fa7c9c39631d26bc2cbcbf835e4da7
 
 # OTEL builder image
 FROM otel/opentelemetry-collector-contrib@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f AS otel
@@ -26,6 +30,12 @@ ARG S6_OVERLAY_AARCH64_SHA256
 ADD --checksum=sha256:${S6_OVERLAY_AARCH64_SHA256} \
     https://github.com/just-containers/s6-overlay/releases/download/v${S6_OVERLAY_VERSION}/s6-overlay-aarch64.tar.xz /s6-arch.tar.xz
 FROM s6-${TARGETARCH} AS s6-arch
+
+# Router image
+FROM ghcr.io/apollographql/router@${APOLLO_ROUTER_IMAGE_DIGEST} AS router
+
+# MCP server image
+FROM ghcr.io/apollographql/apollo-mcp-server@${APOLLO_MCP_SERVER_IMAGE_DIGEST} AS mcp
 
 # Final image
 FROM almalinux:10-minimal@sha256:61a5d87b6ef31f1db8ac1a6f24fe99bc90e93ecc1234c56a61fc5caf980d8a3b AS final
@@ -74,8 +84,9 @@ ADD s6_service_definitions/otelcol /etc/s6-overlay/s6-rc.d/otelcol
 # Let s6 know about our otelcol service
 RUN mkdir -p /etc/s6-overlay/s6-rc.d/user/contents.d/otelcol
 
-# Download the router binary
-RUN curl -sSL "https://router.apollo.dev/download/nix/v${APOLLO_ROUTER_VERSION}" | sh
+# Copy the router binary into our final image
+COPY --from=router /dist/router /opt/router
+RUN /opt/router --version | grep -F "${APOLLO_ROUTER_VERSION#v}"
 
 # Add a default copy of the router config file
 RUN mkdir -p /config
@@ -87,8 +98,9 @@ ADD s6_service_definitions/router /etc/s6-overlay/s6-rc.d/router
 # Let s6 know about our router service
 RUN mkdir -p /etc/s6-overlay/s6-rc.d/user/contents.d/router
 
-# Install our mcp server
-RUN curl -sSL "https://mcp.apollo.dev/download/nix/v${APOLLO_MCP_SERVER_VERSION}" | sh
+# Copy the MCP server binary into our final image
+COPY --from=mcp /usr/local/bin/apollo-mcp-server /opt/apollo-mcp-server
+RUN /opt/apollo-mcp-server --version | grep -Fx "apollo-mcp-server ${APOLLO_MCP_SERVER_VERSION#v}"
 
 # Add a default copy of the mcp config file
 ADD config/mcp_config.yaml /config/mcp_config.yaml
