@@ -4,6 +4,7 @@
   ],
   automerge: true,
   platformAutomerge: true,
+  minimumReleaseAge: '3 days',
   customManagers: [
     {
       customType: 'regex',
@@ -13,7 +14,7 @@
       ],
       matchStrings: [
         '# renovate: datasource=(?<datasource>[a-z-]+?)(?: depName=(?<depName>.+?))?(?: extractVersion=(?<extractVersion>.*))?(?:^|\\r\\n|\\r|\\n|$)(?:ENV|ARG) .+?_VERSION=(?<currentValue>.+?)(?:^|\\r\\n|\\r|\\n|$)',
-        '# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>\\S+?) digestVersion=(?<currentValue>\\S+)\\s+(?:ENV|ARG) \\S+?_SHA256=(?<currentDigest>[a-f0-9]{64})',
+        '# renovate: datasource=(?<datasource>[a-z-]+?) depName=(?<depName>\\S+?) digestVersion=(?<currentValue>\\S+)\\s+(?:ENV|ARG) \\S+?_(?:SHA256|IMAGE_DIGEST)=(?<currentDigest>(?:sha256:)?[a-f0-9]{64})'
       ],
     },
     {
@@ -60,6 +61,32 @@
       groupName: 's6-overlay',
       groupSlug: 's6-overlay',
       versioning: 'loose',  // makes s6-overlay's 4-part version numbers (e.g., 3.2.1.0) compatible with Renovate
-    }
+    },
+    {
+      // These images are tracked by the custom regex manager (version + digest ARGs)
+      // so we disabled the built-in Dockerfile manager from tracking them to prevent conflicts
+      matchManagers: ['dockerfile'],
+      matchPackageNames: [
+        'ghcr.io/apollographql/router',
+        'ghcr.io/apollographql/apollo-mcp-server',
+      ],
+      enabled: false,
+    },
+    {
+      matchPackageNames: [
+        'ghcr.io/apollographql/router',
+      ],
+      groupName: 'Apollo Router image',
+      groupSlug: 'apollo-router-image',
+      minimumReleaseAge: null,
+    },
+    {
+      matchPackageNames: [
+        'ghcr.io/apollographql/apollo-mcp-server'
+      ],
+      groupName: 'Apollo MCP Server image',
+      groupSlug: 'apollo-mcp-server-image',
+      minimumReleaseAge: null,
+    },
   ],
 }
