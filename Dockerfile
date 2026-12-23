@@ -12,8 +12,8 @@ ARG APOLLO_ROUTER_VERSION=v2.19.2
 ARG APOLLO_ROUTER_IMAGE_DIGEST=sha256:b5462bcc7984f29c9a9892cbba8ce066319562c53bdfb538e08eea8ea21521b5
 # renovate: datasource=docker depName=apollographql/apollo-mcp-server
 ARG APOLLO_MCP_SERVER_VERSION=v2.4.0
-# renovate: datasource=docker depName=ghcr.io/apollographql/apollo-mcp-server digestVersion=v2.4.0
-ARG APOLLO_MCP_SERVER_IMAGE_DIGEST=sha256:2c8efc52c48a2f0b29cf35788e7f88fe07fa7c9c39631d26bc2cbcbf835e4da7
+# renovate: datasource=docker depName=ghcr.io/apollographql/apollo-mcp-server digestVersion=v2.5.0
+ARG APOLLO_MCP_SERVER_IMAGE_DIGEST=sha256:d3008727e79d267b154a81d5632a845e6d5c3ef4a4a44d64db52b13400c9579b
 
 # OTEL builder image
 FROM otel/opentelemetry-collector-contrib@sha256:3e18fe04181de50bdd72e23ad4a4d6214b54351e63d496f1c58127cc4541ad7f AS otel
